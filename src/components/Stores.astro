@@ -1,0 +1,27 @@
+---
+import { stores } from '../data/stores';
+import QRCode from 'qrcode';
+interface Props {
+  placement: string;
+  qr?: boolean;
+}
+const { placement, qr = false } = Astro.props;
+---
+
+<div class:list={['stores', { qr }]}>
+  {stores.map(async (s) => (
+    <div>
+      {qr && (
+        <div
+          class="code"
+          role="img"
+          aria-label={s.label + ' QRコード'}
+          set:html={await QRCode.toString(s.url, { type: 'svg', margin: 4 })}
+        />
+      )}
+      <a href={s.url} data-store={s.id} data-placement={placement}>
+        <img src={'/images/' + s.img} width={s.width} height="40" alt={s.label} />
+      </a>
+    </div>
+  ))}
+</div>

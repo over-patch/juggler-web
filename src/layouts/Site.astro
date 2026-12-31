@@ -1,0 +1,128 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import Stores from '../components/Stores.astro';
+import Demo from '../components/Demo.astro';
+import { machineLabel, machines } from '../data/machines';
+interface Props {
+  title: string;
+  description: string;
+  page: string;
+}
+const { title, description, page } = Astro.props;
+const isLegal = page === 'privacy' || page === 'terms';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const origin = Astro.site!;
+const ga = import.meta.env.PUBLIC_GA_ID;
+if (ga && !/^G-[A-Z0-9]+$/.test(ga)) throw Error('Invalid GA4 measurement ID');
+---
+
+<!doctype html>
+<html lang="ja" data-page={page} data-ga={ga} data-origin={origin.origin}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {page === '404' ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/icon.png" />
+    <meta name="theme-color" content="#282c2e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="overslot" />
+    <meta property="og:image" content={new URL('/icon.png', origin)} />
+    <meta property="og:image:alt" content="overslot アプリアイコン" />
+    <meta name="twitter:card" content="summary" />
+    {page === 'home' && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify({
+          '@context': 'https://schema.org',
+          '@graph': [
+            { '@type': 'WebSite', name: 'overslot', url: origin, inLanguage: 'ja' },
+            {
+              '@type': 'ItemList',
+              name: 'ジャグラー設定判別ツールの機種一覧',
+              itemListElement: machines.map((machine, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                name: machineLabel(machine),
+                url: new URL('/' + machine.slug + '/', origin),
+              })),
+            },
+          ],
+        })}
+      />
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      本文へ移動
+    </a>
+    <header class="header">
+      <div class="wrap head">
+        <a class="brand" href="/" aria-label="overslot トップ">
+          <img src="/images/rhino.webp" width="40" height="40" alt="" />
+          <span>
+            overslot
+            <br />
+            <strong>JUGGLER</strong>
+            <span class="edition"> Edition</span>
+          </span>
+        </a>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    {!isLegal && (
+      <details class="wrap app-info">
+        <summary>
+          <img src="/icon.png" width="24" height="24" alt="" />
+          overslot アプリ
+          <Icon name="chevron" />
+        </summary>
+        <section class="section" id="features" aria-label="アプリの機能">
+          <Demo />
+        </section>
+        <div class="download" id="download">
+          <Stores qr placement="footer" />
+        </div>
+      </details>
+    )}
+    {ga && (
+      <aside id="consent" hidden aria-label="アクセス解析の設定">
+        <p>
+          サイト改善のため、Google Analyticsでページ閲覧や操作を集計してもよろしいですか？{' '}
+          <a href="https://policies.google.com/technologies/partner-sites?hl=ja">
+            Googleによる情報の取り扱い
+          </a>
+        </p>
+        <button data-choice="no">許可しない</button>
+        <button class="button" data-choice="yes">
+          許可する
+        </button>
+      </aside>
+    )}
+    <footer>
+      <div class="wrap">
+        <div class="foot">
+          <span>© overpatch</span>
+          <a href="/privacy/">プライバシーポリシー</a>
+          <a href="/terms/">利用規約</a>
+          {ga && (
+            <button class="privacy-settings" hidden>
+              アクセス解析の設定
+            </button>
+          )}
+        </div>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/analytics';
+    </script>
+  </body>
+</html>

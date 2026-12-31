@@ -1,0 +1,15 @@
+---
+import Site from '../layouts/Site.astro';
+import Tool from '../components/Tool.astro';
+import { machines } from '../data/machines';
+import { machineDescription, machineTitle } from '../lib/seo';
+
+export function getStaticPaths() {
+  return machines.map((machine) => ({ params: { machine: machine.slug }, props: { machine } }));
+}
+const { machine } = Astro.props;
+---
+
+<Site page={machine.slug} title={machineTitle(machine)} description={machineDescription(machine)}>
+  <Tool machine={machine} />
+</Site>

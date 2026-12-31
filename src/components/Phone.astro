@@ -1,0 +1,26 @@
+---
+interface Props {
+  screen: 'practice' | 'auto' | 'report' | 'calendar' | 'simulator';
+  eager?: boolean;
+}
+const { screen, eager = false } = Astro.props;
+const android = screen === 'report';
+const alt = {
+  practice: 'iPhoneの実践画面。ぶどう・チェリーとボーナスの内訳を記録',
+  auto: 'iPhoneのカウンター。下部にぶどうやチェリーの大きなボタン',
+  report: '実践レポートで月ごとの総ゲーム数と推定設定別のゲーム数・割合を表示',
+  calendar: '遊戯履歴を日付別に確認するカレンダー',
+  simulator: 'マイジャグラーⅥの設定4で5,000G回したシミュレータの差枚グラフとボーナス履歴',
+};
+---
+
+<div class="phone">
+  <img
+    src={'/images/' + screen + '.webp'}
+    alt={alt[screen]}
+    width={android ? 720 : 900}
+    height={android ? 1590 : 1956}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+  />
+</div>

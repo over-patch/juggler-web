@@ -1,0 +1,31 @@
+{
+  "name": "juggler-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "check:build": "node tests/check-build.mjs",
+    "check": "astro check",
+    "test:browser": "node --test tests/browser.mjs",
+    "verify": "pnpm check && pnpm test && pnpm build && pnpm check:build && pnpm test:browser"
+  },
+  "dependencies": {
+    "astro": "^5.13.0",
+    "dseg": "0.46.0",
+    "qrcode": "1.5.4",
+    "sharp": "^0.35.4"
+  },
+  "packageManager": "pnpm@10.15.1",
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "1.59.1",
+    "@types/qrcode": "^1.5.6",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "5.9.3"
+  }
+}

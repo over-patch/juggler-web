@@ -1,0 +1,62 @@
+---
+import Phone from './Phone.astro';
+const demos = [
+  [
+    'auto',
+    'カウンター機能',
+    'ゲーム数は設定したペースで自動カウント。小役やボーナスはタップで記録できます。',
+    'カウントする項目やボタンを自分好みにカスタマイズできます。',
+  ],
+  [
+    'practice',
+    '音声カウント',
+    '台の回転音を登録すると、通常遊技中の総ゲーム数・ぶどう・チェリーを自動で数えます。',
+  ],
+  ['calendar', '遊戯履歴', 'カレンダーから実践日を選び、記録したゲーム数やボーナス回数を見返せます。'],
+  ['report', '実践レポート', '月や機種を選んで、推定設定ごとに何ゲーム打ったかを振り返れます。'],
+  [
+    'simulator',
+    'シミュレータ',
+    '機種と設定を選び、ゲーム数を増やしながら、ボーナス確率や推測結果の変化を確認できます。',
+  ],
+] as const;
+---
+
+<div class="tour" id="screens">
+  <div class="demo-nav">
+    {demos.map(([key, label], i) => (
+      <button
+        type="button"
+        data-demo={key}
+        aria-pressed={i === 0 ? 'true' : 'false'}
+        aria-controls={'demo-' + key}
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+  {demos.map(([key, label, ...paragraphs], i) => (
+    <div hidden={i !== 0} id={'demo-' + key} class="demo-pane">
+      <Phone screen={key} />
+      <div>
+        <h3>{label}</h3>
+        {key === 'practice' && <b>iOS専用</b>}
+        {paragraphs.map((text) => (
+          <p>{text}</p>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-demo]');
+  buttons.forEach(
+    (button) =>
+      (button.onclick = () => {
+        buttons.forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === button));
+          document.getElementById(b.getAttribute('aria-controls')!)!.hidden = b !== button;
+        });
+      }),
+  );
+</script>
